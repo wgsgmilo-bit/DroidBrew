@@ -27,7 +27,6 @@ import android.util.DisplayMetrics
 import android.view.WindowManager
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
-import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.SocketTimeoutException
@@ -42,7 +41,6 @@ class StreamService : Service() {
     private var inputThread: Thread? = null
 
     @Volatile private var running = false
-    @Volatile private var targetIp = ""
 
     private val lock = Object()
     private var frame: ByteArray? = null
@@ -64,15 +62,14 @@ class StreamService : Service() {
             }
             ACTION_START -> {
                 startInForeground()
-                val ip = intent.getStringExtra(EXTRA_IP)
                 val code = intent.getIntExtra(EXTRA_RESULT_CODE, 0)
                 val data = resultData(intent)
-                if (ip.isNullOrEmpty() || data == null) {
+                if (data == null) {
                     status = "Missing capture permission. Start again."
                     stopSelf()
                     return START_NOT_STICKY
                 }
-                startCapture(ip, code, data)
+                startCapture(code, data)
             }
         }
         return START_NOT_STICKY
@@ -100,7 +97,7 @@ class StreamService : Service() {
 
         val built = notification
             .setContentTitle("DroidBrew")
-            .setContentText("Sending the screen to your 3DS")
+            .setContentText("Waiting for the 3DS")
             .setSmallIcon(android.R.drawable.ic_menu_camera)
             .setOngoing(true)
             .build()
@@ -111,8 +108,7 @@ class StreamService : Service() {
             startForeground(NOTIF_ID, built)
     }
 
-    private fun startCapture(ip: String, resultCode: Int, data: Intent) {
-        targetIp = ip
+    private fun startCapture(resultCode: Int, data: Intent) {
         running = true
 
         val manager = getSystemService(MediaProjectionManager::class.java)
@@ -161,9 +157,9 @@ class StreamService : Service() {
 
         val hasPad = VirtualPad.create()
         status = if (hasPad)
-            "Streaming to $ip. PlayStation pad is active."
+            "Waiting for the 3DS on port $PORT_VIDEO. PlayStation pad is active."
         else
-            "Streaming to $ip. No root, so there is no pad."
+            "Waiting for the 3DS on port $PORT_VIDEO. No root, so there is no pad."
 
         streamThread = Thread { streamLoop() }.also { it.start() }
         inputThread = Thread { inputLoop() }.also { it.start() }
@@ -228,67 +224,68 @@ class StreamService : Service() {
         }
     }
 
+    // The 3DS is the client: it opens the video socket to this phone.
     private fun streamLoop() {
-        var socket: Socket? = null
-        var out: DataOutputStream? = null
-        var sent = -1
-
         while (running) {
             try {
-                if (socket == null) {
-                    val s = Socket()
-                    s.connect(InetSocketAddress(targetIp, PORT_VIDEO), 3000)
-                    s.tcpNoDelay = true
-                    socket = s
-                    out = DataOutputStream(s.getOutputStream())
-                    out.write(byteArrayOf('D'.code.toByte(), 'B'.code.toByte(), 'R'.code.toByte(), '1'.code.toByte()))
-                    out.flush()
-                    sent = -1
-                    status = "Streaming to $targetIp."
-                }
-
-                val seqNow = frameSeq
-                if (seqNow == sent) {
-                    synchronized(lock) {
-                        if (frameSeq == sent)
-                            lock.wait(500)
+                ServerSocket(PORT_VIDEO).use { server ->
+                    server.soTimeout = 1000
+                    while (running) {
+                        val client = try {
+                            server.accept()
+                        } catch (t: SocketTimeoutException) {
+                            continue
+                        }
+                        status = "3DS connected. Streaming."
+                        client.use { sendFrames(it) }
+                        status = "3DS disconnected. Waiting on port $PORT_VIDEO."
                     }
-                    continue
                 }
-
-                val data = synchronized(lock) { frame } ?: continue
-                val o = out ?: continue
-                sent = seqNow
-
-                o.write(data.size and 0xFF)
-                o.write((data.size ushr 8) and 0xFF)
-                o.write((data.size ushr 16) and 0xFF)
-                o.write((data.size ushr 24) and 0xFF)
-                o.write(OUT_W and 0xFF)
-                o.write((OUT_W ushr 8) and 0xFF)
-                o.write(OUT_H and 0xFF)
-                o.write((OUT_H ushr 8) and 0xFF)
-                o.write(data, 0, data.size)
-                o.flush()
             } catch (t: Throwable) {
-                status = "Cannot reach $targetIp. Is the 3DS app open on the same Wi-Fi?"
-                try {
-                    socket?.close()
-                } catch (_: Throwable) {
-                }
-                socket = null
-                out = null
-                sent = -1
+                if (!running)
+                    return
+                status = "Cannot listen on port $PORT_VIDEO. Stop and start again."
                 try {
                     Thread.sleep(1500)
                 } catch (_: InterruptedException) {
+                    return
                 }
             }
         }
+    }
 
-        try {
-            socket?.close()
-        } catch (_: Throwable) {
+    private fun sendFrames(client: Socket) {
+        client.tcpNoDelay = true
+        val out = DataOutputStream(client.getOutputStream())
+        var sent = -1
+
+        while (running) {
+            val seqNow = frameSeq
+            if (seqNow == sent) {
+                synchronized(lock) {
+                    if (frameSeq == sent)
+                        lock.wait(500)
+                }
+                continue
+            }
+
+            val data = synchronized(lock) { frame } ?: continue
+            sent = seqNow
+
+            try {
+                out.write(data.size and 0xFF)
+                out.write((data.size ushr 8) and 0xFF)
+                out.write((data.size ushr 16) and 0xFF)
+                out.write((data.size ushr 24) and 0xFF)
+                out.write(OUT_W and 0xFF)
+                out.write((OUT_W ushr 8) and 0xFF)
+                out.write(OUT_H and 0xFF)
+                out.write((OUT_H ushr 8) and 0xFF)
+                out.write(data, 0, data.size)
+                out.flush()
+            } catch (t: Throwable) {
+                return
+            }
         }
     }
 
@@ -379,7 +376,6 @@ class StreamService : Service() {
     companion object {
         const val ACTION_START = "com.droidbrew.app.START"
         const val ACTION_STOP = "com.droidbrew.app.STOP"
-        const val EXTRA_IP = "ip"
         const val EXTRA_RESULT_CODE = "result_code"
         const val EXTRA_RESULT_DATA = "result_data"
 
