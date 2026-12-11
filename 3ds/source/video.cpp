@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "draw.h"
 #include "jpgd.h"
 #include "net.h"
 #include "protocol.h"
@@ -29,6 +30,7 @@ static char s_host[64] = "192.168.1.100";
 static int s_port = DB_VIDEO_PORT;
 static u8 *s_jpeg = NULL;
 
+static bool s_idleDrawn = false;
 static volatile int s_frames = 0;
 static volatile int s_fps = 0;
 static volatile int s_w = 0;
@@ -192,6 +194,40 @@ int video_fps(void) { return s_fps; }
 int video_width(void) { return s_w; }
 int video_height(void) { return s_h; }
 
+static void draw_idle_screen(void)
+{
+    u8 *fb = gfxGetFramebuffer(GFX_TOP, GFX_LEFT, NULL, NULL);
+    if (!fb)
+        return;
+
+    char host[64];
+    LightLock_Lock(&s_mtx);
+    strncpy(host, s_host, sizeof(host) - 1);
+    host[sizeof(host) - 1] = '\0';
+    LightLock_Unlock(&s_mtx);
+
+    char line[80];
+    draw_background(fb, DB_MAX_W, DB_MAX_H);
+
+    draw_text(fb, DB_MAX_W, DB_MAX_H, 16, 14, "DROIDBREW", 2, 0x7FB2E5);
+
+    const char *title = "DEVICE NOT CONNECTED";
+    int tw = draw_text_width(title, 3);
+    draw_text(fb, DB_MAX_W, DB_MAX_H, (DB_MAX_W - tw) / 2, 78, title, 3, 0xEAF2FF);
+
+    snprintf(line, sizeof(line), "PHONE IP %s", host);
+    int iw = draw_text_width(line, 2);
+    draw_text(fb, DB_MAX_W, DB_MAX_H, (DB_MAX_W - iw) / 2, 120, line, 2, 0x9FC3E8);
+
+    const char *a = "OPEN THE PHONE APP";
+    int aw = draw_text_width(a, 2);
+    draw_text(fb, DB_MAX_W, DB_MAX_H, (DB_MAX_W - aw) / 2, 162, a, 2, 0x6E8FC0);
+
+    const char *b = "AND PRESS START";
+    int bw = draw_text_width(b, 2);
+    draw_text(fb, DB_MAX_W, DB_MAX_H, (DB_MAX_W - bw) / 2, 186, b, 2, 0x6E8FC0);
+}
+
 void video_blit_top(void)
 {
     static int mapX[DB_MAX_W];
@@ -204,8 +240,14 @@ void video_blit_top(void)
     int idx = s_readyIdx;
     if (idx < 0) {
         LightLock_Unlock(&s_mtx);
+        if (!s_idleDrawn) {
+            draw_idle_screen();
+            s_idleDrawn = true;
+        }
         return;
     }
+
+    s_idleDrawn = false;
 
     int w = s_buf[idx].w;
     int h = s_buf[idx].h;
