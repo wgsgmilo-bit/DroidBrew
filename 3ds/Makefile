@@ -22,6 +22,12 @@ INCLUDES	:=	source
 APP_TITLE	:=	DroidBrew
 APP_DESCRIPTION	:=	Stream your Android screen to a 3DS
 APP_AUTHOR	:=	DroidBrew
+APP_VERSION	:=	1.0.5
+APP_ICON	:=	$(TOPDIR)/icon.png
+
+# makerom builds the installable .cia. It is not part of devkitPro; the
+# build script downloads it and passes its path here.
+MAKEROM		?=	makerom
 
 #---------------------------------------------------------------------------------
 # options for code generation
@@ -71,7 +77,7 @@ export INCLUDE	:=	$(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
 
 export LIBPATHS	:=	$(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 
-.PHONY: $(BUILD) clean all
+.PHONY: $(BUILD) clean all cia
 
 #---------------------------------------------------------------------------------
 all: $(BUILD)
@@ -81,9 +87,16 @@ $(BUILD):
 	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
 
 #---------------------------------------------------------------------------------
+cia:
+	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
+	@$(MAKEROM) -f cia -o $(CURDIR)/$(TARGET).cia -elf $(CURDIR)/$(TARGET).elf \
+		-rsf $(CURDIR)/app.rsf -icon $(CURDIR)/$(TARGET).smdh -exefslogo -target t
+	@echo built ... $(TARGET).cia
+
+#---------------------------------------------------------------------------------
 clean:
 	@echo clean ...
-	@rm -fr $(BUILD) $(TARGET).3dsx $(OUTPUT).smdh $(TARGET).elf
+	@rm -fr $(BUILD) $(TARGET).3dsx $(TARGET).cia $(OUTPUT).smdh $(TARGET).elf
 
 #---------------------------------------------------------------------------------
 else
