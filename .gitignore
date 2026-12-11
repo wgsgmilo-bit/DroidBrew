@@ -1,0 +1,23 @@
+# Fetched by tools/fetch_deps.sh
+3ds/source/jpgd.h
+3ds/source/jpgd.cpp
+
+# 3DS build output
+3ds/build/
+3ds/*.elf
+3ds/*.map
+3ds/*.smdh
+
+# Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/.cxx/
+.android/
+
+# Editors
+.idea/
+.vscode/
+*.swp
+.DS_Store
