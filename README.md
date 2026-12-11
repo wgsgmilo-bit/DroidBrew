@@ -11,6 +11,16 @@ sticks back to Android as a PlayStation-style controller.
 - The bottom screen also shows a short tutorial.
 - Tap the **MODE** button to switch between controller and touch controls.
 
+## How it connects
+
+The **3DS is the client**. It opens two sockets to the phone:
+
+- port 5000 for the video (phone to 3DS)
+- port 5001 for the buttons (3DS to phone)
+
+So you type the **phone's IP** on the 3DS, not the other way around. The Android
+app shows that IP at the top of its screen.
+
 ## Why the picture is small
 
 The Old 3DS has no hardware H.264 decoder. Only the New 3DS has one (the MVD).
@@ -21,7 +31,15 @@ Expected speed on a clean 2.4 GHz Wi-Fi: about 8 to 15 frames a second on an Old
 3DS, and a little more on a New 3DS. Use it for menus, turn-based games and video
 that does not need fast reactions.
 
-## Install the 3DS app
+## 1. Install the Android app
+
+Download `DroidBrew.apk` from the newest release and install it. The Android app
+needs **root** for the controller. Root lets it open `/dev/uinput` and make a
+virtual pad that Android sees as a Sony `Wireless Controller` (vendor `0x054c`,
+product `0x09cc`, DualShock 4 ids). Without root the picture still works, but
+Android gets no pad input.
+
+## 2. Install the 3DS app
 
 You need custom firmware (Luma3DS) and [FBI](https://github.com/Steveice10/FBI).
 
@@ -44,24 +62,17 @@ https://github.com/wgsgmilo-bit/DroidBrew/releases/latest/download/DroidBrew.3ds
 Copy `DroidBrew.3dsx` to `sdmc:/3ds/DroidBrew/DroidBrew.3dsx` and start it from the
 Homebrew Launcher.
 
-## Install the Android app
-
-Build `android/` (see below), or install the APK from the release page.
-
-The Android app needs **root** for the controller. Root lets it open
-`/dev/uinput` and make a virtual pad that Android sees as a Sony
-`Wireless Controller` (vendor `0x054c`, product `0x09cc`, DualShock 4 ids).
-Without root the picture still works, but Android gets no pad input.
-
-## Use it
+## 3. Connect
 
 1. Put the phone and the 3DS on the same 2.4 GHz Wi-Fi network.
-2. Start **DroidBrew** on the 3DS. The bottom screen shows the IP to use.
-3. Press **SELECT** on the 3DS to change that IP if you need to.
-4. Start the DroidBrew app on the phone. Type the 3DS IP. Press **Start streaming**.
-5. Allow screen capture.
+2. Open the Android app. It shows **Phone IP: 192.168.x.x**.
+3. Press **Start streaming** and allow screen capture.
+4. Start **DroidBrew** on the 3DS.
+5. Press **SELECT** on the 3DS and type the phone IP.
+6. The picture starts when the two connect. The bottom screen shows the link
+   state and the frame rate.
 
-## 3DS buttons
+## Controls
 
 | 3DS | Android (PS4 pad) |
 | --- | --- |
@@ -77,8 +88,9 @@ Without root the picture still works, but Android gets no pad input.
 | SELECT | Set the phone IP |
 | START | Quit |
 
-The touch pad uses the lower part of the bottom screen. Push your thumb away from
-the middle to turn the camera.
+Tap **MODE** on the bottom screen to switch between the C-stick and the touch
+camera pad. The touch pad is the lower part of the bottom screen. Push your thumb
+away from the middle to turn the camera.
 
 ## Build the 3DS app
 
@@ -107,7 +119,7 @@ The APK lands in `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Network protocol
 
-Video, TCP port 5000, phone to 3DS:
+Video, TCP port 5000. The 3DS connects first, then the phone sends:
 
 ```
 3DS  -> 4 bytes  "DBR1"
