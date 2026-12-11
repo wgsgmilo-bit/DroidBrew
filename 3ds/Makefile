@@ -22,7 +22,7 @@ INCLUDES	:=	source
 APP_TITLE	:=	DroidBrew
 APP_DESCRIPTION	:=	Stream your Android screen to a 3DS
 APP_AUTHOR	:=	DroidBrew
-APP_VERSION	:=	1.0.5
+APP_VERSION	:=	1.0.6
 APP_ICON	:=	$(TOPDIR)/icon.png
 
 # makerom builds the installable .cia. It is not part of devkitPro; the
