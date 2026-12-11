@@ -3,6 +3,8 @@
 Stream your Android screen to a Nintendo 3DS. The 3DS also sends its buttons and
 sticks back to Android as a PlayStation-style controller.
 
+![DroidBrew](docs/qr-3dsx.png)
+
 - Works on **Old 3DS, Old 3DS XL, 2DS, New 3DS, New 3DS XL and New 2DS XL**.
 - **New 3DS:** the C-stick moves the camera.
 - **Old 3DS (no C-stick):** the bottom screen becomes a touch camera pad.
@@ -27,7 +29,7 @@ You need custom firmware (Luma3DS) and [FBI](https://github.com/Steveice10/FBI).
 
 1. Start **FBI** on the 3DS.
 2. Go to **Remote Install**, then **Scan QR Code**.
-3. Scan `docs/qr-3dsx.png` from this repository.
+3. Scan the QR code in `docs/qr-3dsx.png` (also shown at the top of this page).
 4. Say yes. FBI downloads `DroidBrew.3dsx` and puts it on the SD card.
 5. Start **DroidBrew** from the Homebrew Launcher.
 

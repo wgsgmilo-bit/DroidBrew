@@ -55,8 +55,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.7'
@@ -64,7 +62,9 @@ jobs:
       - name: Build
         run: |
           set -e
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;26.1.10909125"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk}}"
+          echo "Using SDK at $SDK"
+          echo "sdk.dir=$SDK" > android/local.properties
           cd android
           gradle --no-daemon assembleDebug
           mkdir -p ../dist
