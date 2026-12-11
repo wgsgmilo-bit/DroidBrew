@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Android Homebrew Mirror</string>
+    <string name="a11y_description">Lets Android Homebrew Mirror turn your 3DS buttons and sticks into taps and swipes on this phone. It only acts on input sent by your own 3DS.</string>
+</resources>

@@ -1,0 +1,14 @@
+# 3DS build output
+3ds/build/
+3ds/tools/
+3ds/*.elf
+3ds/*.3dsx
+3ds/*.smdh
+3ds/*.bnr
+3ds/*.cia
+# Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
