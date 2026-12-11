@@ -6,7 +6,11 @@ $(error "Please set DEVKITARM in your environment. export DEVKITARM=<path to>dev
 endif
 
 TOPDIR ?= $(CURDIR)
+ifneq ($(wildcard $(DEVKITPRO)/3ds_rules),)
 include $(DEVKITPRO)/3ds_rules
+else
+include $(DEVKITARM)/3ds_rules
+endif
 
 #---------------------------------------------------------------------------------
 TARGET		:=	DroidBrew
