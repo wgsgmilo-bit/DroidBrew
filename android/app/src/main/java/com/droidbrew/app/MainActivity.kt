@@ -12,16 +12,15 @@ import android.os.Looper
 import android.text.InputType
 import android.util.TypedValue
 import android.widget.Button
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
+import java.net.Inet4Address
+import java.net.NetworkInterface
 
 class MainActivity : Activity() {
 
-    private lateinit var ipField: EditText
+    private lateinit var ipView: TextView
     private lateinit var statusView: TextView
-    private var pendingIp: String = ""
 
     private val poll = Handler(Looper.getMainLooper())
     private val pollTask = object : Runnable {
@@ -45,18 +44,18 @@ class MainActivity : Activity() {
             setTextColor(0xFF111111.toInt())
         })
         root.addView(TextView(this).apply {
-            text = "Your Android screen on a 3DS. Controls go back to Android as a PlayStation pad."
+            text = "Type the phone address below on the 3DS. The 3DS connects to the phone."
             textSize = 15f
-            setPadding(0, dp(6), 0, dp(20))
+            setPadding(0, dp(6), 0, dp(18))
         })
 
-        ipField = EditText(this).apply {
-            hint = "3DS IP address"
-            inputType = InputType.TYPE_CLASS_TEXT
-            setSingleLine(true)
-            setText("192.168.1.100")
+        ipView = TextView(this).apply {
+            text = "Phone IP: ${phoneIp()}"
+            textSize = 24f
+            setTextColor(0xFF0B57D0.toInt())
+            setPadding(0, 0, 0, dp(10))
         }
-        root.addView(ipField)
+        root.addView(ipView)
 
         root.addView(Button(this).apply {
             text = "Start streaming"
@@ -69,6 +68,10 @@ class MainActivity : Activity() {
                     .setAction(StreamService.ACTION_STOP))
             }
         })
+        root.addView(Button(this).apply {
+            text = "Refresh the IP"
+            setOnClickListener { ipView.text = "Phone IP: ${phoneIp()}" }
+        })
 
         statusView = TextView(this).apply {
             text = StreamService.status
@@ -79,9 +82,9 @@ class MainActivity : Activity() {
 
         root.addView(TextView(this).apply {
             text = "How to use:\n" +
-                "1. Start the DroidBrew app on the 3DS.\n" +
-                "2. Type the 3DS IP here and press Start.\n" +
-                "3. Say yes to the screen capture prompt.\n" +
+                "1. Press Start streaming here and allow screen capture.\n" +
+                "2. On the 3DS, press SELECT and type the phone IP.\n" +
+                "3. The picture starts when the 3DS connects.\n" +
                 "4. On the 3DS, tap MODE for touch camera, or use the C-stick.\n\n" +
                 "The PlayStation pad needs root, so the app can open /dev/uinput."
             textSize = 13f
@@ -98,6 +101,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         poll.post(pollTask)
+        ipView.text = "Phone IP: ${phoneIp()}"
     }
 
     override fun onPause() {
@@ -106,13 +110,6 @@ class MainActivity : Activity() {
     }
 
     private fun startStream() {
-        val ip = ipField.text.toString().trim()
-        if (!ip.contains(".")) {
-            Toast.makeText(this, "Enter the 3DS IP address first.", Toast.LENGTH_SHORT).show()
-            return
-        }
-        pendingIp = ip
-
         val manager = getSystemService(MediaProjectionManager::class.java)
         startActivityForResult(manager.createScreenCaptureIntent(), REQ_CAPTURE)
     }
@@ -128,7 +125,6 @@ class MainActivity : Activity() {
 
         val intent = Intent(this, StreamService::class.java)
             .setAction(StreamService.ACTION_START)
-            .putExtra(StreamService.EXTRA_IP, pendingIp)
             .putExtra(StreamService.EXTRA_RESULT_CODE, resultCode)
             .putExtra(StreamService.EXTRA_RESULT_DATA, data)
 
@@ -136,6 +132,25 @@ class MainActivity : Activity() {
             startForegroundService(intent)
         else
             startService(intent)
+    }
+
+    private fun phoneIp(): String {
+        try {
+            for (nif in NetworkInterface.getNetworkInterfaces()) {
+                if (!nif.isUp || nif.isLoopback)
+                    continue
+                for (address in nif.inetAddresses) {
+                    if (address is Inet4Address && !address.isLoopbackAddress) {
+                        val text = address.hostAddress
+                        if (!text.isNullOrEmpty())
+                            return text
+                    }
+                }
+            }
+        } catch (t: Throwable) {
+            // Fall though to the message below.
+        }
+        return "not on Wi-Fi"
     }
 
     private fun dp(v: Int): Int =

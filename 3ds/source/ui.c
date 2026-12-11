@@ -70,8 +70,8 @@ void ui_draw(const UiState *st)
     clear_grid();
 
     put(0, 1, "DroidBrew  -  Android on your 3DS");
-    putf(2, 1, "Phone: %s", st->host);
-    putf(3, 1, "Port:  %d", st->port);
+    putf(2, 1, "Phone IP: %s", st->host);
+    put(3, 1, "Press SELECT to change this.");
 
     if (st->connected)
         putf(4, 1, "Link:  OK   %dx%d  %d fps", st->width, st->height, st->fps);
