@@ -16,9 +16,13 @@
 #define SOC_BUF_SIZE (0x20000)
 
 static u32 *s_socBuf = NULL;
+static volatile bool s_ready = false;
 
 bool net_init(void)
 {
+    if (s_ready)
+        return true;
+
     s_socBuf = (u32 *)memalign(0x1000, SOC_BUF_SIZE);
     if (!s_socBuf)
         return false;
@@ -28,7 +32,13 @@ bool net_init(void)
         s_socBuf = NULL;
         return false;
     }
+    s_ready = true;
     return true;
+}
+
+bool net_is_ready(void)
+{
+    return s_ready;
 }
 
 int net_connect(const char *host, int port)

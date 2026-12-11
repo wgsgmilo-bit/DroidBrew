@@ -60,6 +60,15 @@ static void ask_for_ip(void)
     }
 }
 
+static void boot_message(const char *msg)
+{
+    consoleClear();
+    printf("DroidBrew\n\n%s\n", msg);
+    fflush(stdout);
+    gfxFlushBuffers();
+    gfxSwapBuffers();
+}
+
 int main(int argc, char **argv)
 {
     (void)argc;
@@ -67,13 +76,16 @@ int main(int argc, char **argv)
 
     gfxInitDefault();
     gfxSetDoubleBuffering(GFX_TOP, false);
+    gfxSetDoubleBuffering(GFX_BOTTOM, false);
     consoleInit(GFX_BOTTOM, NULL);
     ui_init();
 
-    hidInit();
-    pad_init();
-    net_init();
+    // Show a frame first: Wi-Fi init can take seconds, and the user must
+    // never look at a black screen with no way back to the HOME menu.
+    boot_message("Starting...");
+
     load_config();
+    pad_init();
 
     // No C-stick means the touch pad is the only camera control.
     int mode = pad_has_cstick() ? MODE_CONTROLLER : MODE_TOUCH;
@@ -107,7 +119,7 @@ int main(int argc, char **argv)
         PadPacket packet;
         pad_read(&packet, mode);
 
-        if (padFd < 0 && osGetTime() - lastPadTry > 2000) {
+        if (net_is_ready() && padFd < 0 && osGetTime() - lastPadTry > 2000) {
             lastPadTry = osGetTime();
             padFd = net_connect(s_host, DB_INPUT_PORT);
         }
@@ -150,7 +162,8 @@ int main(int argc, char **argv)
     if (padFd >= 0)
         net_close(padFd);
     video_stop();
-    socExit();
+    if (net_is_ready())
+        socExit();
     gfxExit();
     return 0;
 }

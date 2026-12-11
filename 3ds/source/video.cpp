@@ -58,6 +58,14 @@ static void video_thread(void *arg)
     char host[64];
 
     while (s_run) {
+        // The network stack is started here, so the UI is on screen first.
+        if (!net_is_ready()) {
+            if (!net_init()) {
+                svcSleepThread(1500000000LL);
+                continue;
+            }
+        }
+
         LightLock_Lock(&s_mtx);
         strncpy(host, s_host, sizeof(host) - 1);
         host[sizeof(host) - 1] = '\0';
@@ -166,13 +174,8 @@ void video_start(const char *host, int port)
 
 void video_stop(void)
 {
+    // The process is about to exit. Do not join: the receiver may sit in select().
     s_run = false;
-    if (s_thread) {
-        svcSleepThread(100000000LL);
-        threadJoin(s_thread, 1000000000LL);
-        threadFree(s_thread);
-        s_thread = NULL;
-    }
 }
 
 void video_restart(const char *host)

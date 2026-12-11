@@ -10,6 +10,9 @@ extern "C" {
 // Starts the 3DS network stack (SOC). Returns false when the Wi-Fi is off.
 bool net_init(void);
 
+// True after net_init succeeded. Safe to call from any thread.
+bool net_is_ready(void);
+
 // Blocking connect. Returns a socket or -1.
 int net_connect(const char *host, int port);
 
