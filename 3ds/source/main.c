@@ -80,9 +80,13 @@ int main(int argc, char **argv)
     consoleInit(GFX_BOTTOM, NULL);
     ui_init();
 
+    // Put a real picture on the top screen before anything can fail.
+    video_show_idle();
+
     // Show a frame first: Wi-Fi init can take seconds, and the user must
     // never look at a black screen with no way back to the HOME menu.
     boot_message("Starting...");
+    video_show_idle();
 
     load_config();
     pad_init();
