@@ -28,24 +28,14 @@ jobs:
           export PATH=$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH
           cd 3ds
           make -j4
-          mkdir -p ../dist
-          cp DroidBrew.3dsx ../dist/DroidBrew.3dsx
 
       - uses: actions/upload-artifact@v4
         with:
           name: DroidBrew-3ds-files
           path: |
-            dist/DroidBrew.3dsx
             3ds/DroidBrew.elf
             3ds/DroidBrew.smdh
             3ds/app.rsf
-
-      - name: Attach to release
-        if: github.event_name == 'release'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.event.release.tag_name }}
-          files: dist/DroidBrew.3dsx
 
   # The devkitPro image has an old glibc, too old for the makerom build, so
   # the packaging runs on the plain runner with the files from the job above.
