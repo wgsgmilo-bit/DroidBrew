@@ -124,4 +124,5 @@ void ui_draw(const UiState *st)
         }
         printf("%s", s_grid[r]);
     }
+    fflush(stdout);
 }
