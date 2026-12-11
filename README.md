@@ -3,7 +3,7 @@
 Stream your Android screen to a Nintendo 3DS. The 3DS also sends its buttons and
 sticks back to Android as a PlayStation-style controller.
 
-![DroidBrew](docs/qr-3dsx.png)
+![DroidBrew](docs/qr-cia.png)
 
 - Works on **Old 3DS, Old 3DS XL, 2DS, New 3DS, New 3DS XL and New 2DS XL**.
 - **New 3DS:** the C-stick moves the camera.
@@ -43,15 +43,32 @@ Android gets no pad input.
 
 You need custom firmware (Luma3DS) and [FBI](https://github.com/Steveice10/FBI).
 
-### With a QR code (easy)
+The release has two files. Use the **CIA**: it installs like a normal app, gets a
+Home Menu icon and does not need the Homebrew Launcher.
+
+### The CIA, with a QR code (easy)
 
 1. Start **FBI** on the 3DS.
 2. Go to **Remote Install**, then **Scan QR Code**.
-3. Scan the QR code in `docs/qr-3dsx.png` (also shown at the top of this page).
-4. Say yes. FBI downloads `DroidBrew.3dsx` and puts it on the SD card.
-5. Start **DroidBrew** from the Homebrew Launcher.
+3. Scan the QR code in `docs/qr-cia.png` (also shown at the top of this page).
+4. Say yes. FBI downloads `DroidBrew.cia` and installs it.
+5. Close FBI. **DroidBrew** is now on the Home Menu.
 
 The QR code points at the newest release:
+
+```
+https://github.com/wgsgmilo-bit/DroidBrew/releases/latest/download/DroidBrew.cia
+```
+
+### The 3DSX file, with a QR code
+
+This one needs the Homebrew Launcher instead of the Home Menu.
+
+1. Start **FBI**, then **Remote Install**, then **Scan QR Code**.
+2. Scan `docs/qr-3dsx.png` and say yes.
+3. Start **DroidBrew** from the Homebrew Launcher.
+
+The QR code points at:
 
 ```
 https://github.com/wgsgmilo-bit/DroidBrew/releases/latest/download/DroidBrew.3dsx
@@ -59,7 +76,8 @@ https://github.com/wgsgmilo-bit/DroidBrew/releases/latest/download/DroidBrew.3ds
 
 ### By hand
 
-Copy `DroidBrew.3dsx` to `sdmc:/3ds/DroidBrew/DroidBrew.3dsx` and start it from the
+Copy `DroidBrew.cia` to the SD card and install it with FBI, or copy
+`DroidBrew.3dsx` to `sdmc:/3ds/DroidBrew/DroidBrew.3dsx` and start it from the
 Homebrew Launcher.
 
 ## 3. Connect
@@ -105,6 +123,17 @@ make
 ```
 
 This writes `3ds/DroidBrew.3dsx`.
+
+To also build the installable `.cia`, get [makerom](https://github.com/3DSGuy/Project_CTR/releases)
+for your system and run:
+
+```sh
+cd 3ds
+make cia MAKEROM=/path/to/makerom
+```
+
+The package settings (title, unique id, service access) are in `3ds/app.rsf`,
+the icon is `3ds/icon.png`.
 
 ## Build the Android app
 
