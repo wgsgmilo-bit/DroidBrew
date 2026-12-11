@@ -30,7 +30,20 @@ static char s_host[64] = "192.168.1.100";
 static int s_port = DB_VIDEO_PORT;
 static u8 *s_jpeg = NULL;
 
-static bool s_idleDrawn = false;
+static void draw_idle_screen(void);
+
+// There is no frame yet, so paint the idle screen at once: the console
+// and the display are both up before video_start() runs.
+__attribute__((constructor)) static void video_early_init(void)
+{
+    LightLock_Init(&s_mtx);
+}
+
+void video_show_idle(void)
+{
+    draw_idle_screen();
+}
+
 static volatile int s_frames = 0;
 static volatile int s_fps = 0;
 static volatile int s_w = 0;
@@ -165,7 +178,6 @@ void video_start(const char *host, int port)
         return;
     }
 
-    LightLock_Init(&s_mtx);
     s_readyIdx = -1;
     s_run = true;
 
@@ -240,14 +252,10 @@ void video_blit_top(void)
     int idx = s_readyIdx;
     if (idx < 0) {
         LightLock_Unlock(&s_mtx);
-        if (!s_idleDrawn) {
-            draw_idle_screen();
-            s_idleDrawn = true;
-        }
+        // Paint every frame: the 3DS may flip to a buffer we never drew in.
+        draw_idle_screen();
         return;
     }
-
-    s_idleDrawn = false;
 
     int w = s_buf[idx].w;
     int h = s_buf[idx].h;

@@ -21,6 +21,9 @@ int video_height(void);
 // Copies the newest decoded frame to the top screen.
 void video_blit_top(void);
 
+// Paints "device not connected" on the top screen. Safe before video_start().
+void video_show_idle(void);
+
 #ifdef __cplusplus
 }
 #endif
