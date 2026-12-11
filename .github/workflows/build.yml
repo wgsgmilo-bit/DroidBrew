@@ -62,9 +62,9 @@ jobs:
           set -e
           mkdir -p romfs dist
           ./makerom/makerom -f cia -o dist/DroidBrew.cia \
-            -elf files/3ds/DroidBrew.elf \
-            -rsf files/3ds/app.rsf \
-            -icon files/3ds/DroidBrew.smdh \
+            -elf files/DroidBrew.elf \
+            -rsf files/app.rsf \
+            -icon files/DroidBrew.smdh \
             -exefslogo -target t
 
       - uses: actions/upload-artifact@v4
