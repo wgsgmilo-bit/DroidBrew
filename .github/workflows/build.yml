@@ -22,26 +22,46 @@ jobs:
       - name: Get jpgd
         run: sh tools/fetch_deps.sh
 
+      - name: Get makerom
+        run: |
+          set -e
+          curl -fsSL -o /tmp/makerom.zip \
+            https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.19.0/makerom-v0.19.0-ubuntu_x86_64.zip
+          mkdir -p /tmp/makerom
+          if command -v unzip >/dev/null 2>&1; then
+            unzip -q -o /tmp/makerom.zip -d /tmp/makerom
+          else
+            apt-get update -qq && apt-get install -y -qq unzip
+            unzip -q -o /tmp/makerom.zip -d /tmp/makerom
+          fi
+          chmod +x /tmp/makerom/makerom
+
       - name: Build
         run: |
           set -e
           export PATH=$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH
           cd 3ds
           make -j4
+          make cia MAKEROM=/tmp/makerom/makerom
           mkdir -p ../dist
           cp DroidBrew.3dsx ../dist/DroidBrew.3dsx
+          cp DroidBrew.cia ../dist/DroidBrew.cia
 
       - uses: actions/upload-artifact@v4
         with:
-          name: DroidBrew-3dsx
-          path: dist/DroidBrew.3dsx
+          name: DroidBrew-3ds
+          path: |
+            dist/DroidBrew.3dsx
+            dist/DroidBrew.cia
 
       - name: Attach to release
         if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.release.tag_name }}
-          files: dist/DroidBrew.3dsx
+          files: |
+            dist/DroidBrew.3dsx
+            dist/DroidBrew.cia
 
   android:
     name: Android APK
