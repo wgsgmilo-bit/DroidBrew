@@ -43,10 +43,11 @@ Android gets no pad input.
 
 You need custom firmware (Luma3DS) and [FBI](https://github.com/Steveice10/FBI).
 
-The release has two files. Use the **CIA**: it installs like a normal app, gets a
-Home Menu icon and does not need the Homebrew Launcher.
+**Note: DroidBrew is now only a CIA file. The 3DSX file is removed from the
+release.** The CIA installs like a normal app, gets a Home Menu icon and does not
+need the Homebrew Launcher.
 
-### The CIA, with a QR code (easy)
+### With a QR code (easy)
 
 1. Start **FBI** on the 3DS.
 2. Go to **Remote Install**, then **Scan QR Code**.
@@ -60,25 +61,9 @@ The QR code points at the newest release:
 https://github.com/wgsgmilo-bit/DroidBrew/releases/latest/download/DroidBrew.cia
 ```
 
-### The 3DSX file, with a QR code
-
-This one needs the Homebrew Launcher instead of the Home Menu.
-
-1. Start **FBI**, then **Remote Install**, then **Scan QR Code**.
-2. Scan `docs/qr-3dsx.png` and say yes.
-3. Start **DroidBrew** from the Homebrew Launcher.
-
-The QR code points at:
-
-```
-https://github.com/wgsgmilo-bit/DroidBrew/releases/latest/download/DroidBrew.3dsx
-```
-
 ### By hand
 
-Copy `DroidBrew.cia` to the SD card and install it with FBI, or copy
-`DroidBrew.3dsx` to `sdmc:/3ds/DroidBrew/DroidBrew.3dsx` and start it from the
-Homebrew Launcher.
+Copy `DroidBrew.cia` to the SD card and install it with FBI.
 
 ## 3. Connect
 
@@ -122,9 +107,10 @@ cd 3ds
 make
 ```
 
-This writes `3ds/DroidBrew.3dsx`.
+This writes `3ds/DroidBrew.3dsx`. It is useful for testing, but the release only
+ships the CIA.
 
-To also build the installable `.cia`, get [makerom](https://github.com/3DSGuy/Project_CTR/releases)
+To build the installable `.cia`, get [makerom](https://github.com/3DSGuy/Project_CTR/releases)
 for your system and run:
 
 ```sh
