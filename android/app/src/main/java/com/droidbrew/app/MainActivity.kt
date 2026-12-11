@@ -135,22 +135,27 @@ class MainActivity : Activity() {
     }
 
     private fun phoneIp(): String {
+        var fallback: String? = null
         try {
+            // Wi-Fi first: a phone can also be up on mobile data or VPN, and
+            // the 3DS can only reach the address of the local Wi-Fi network.
             for (nif in NetworkInterface.getNetworkInterfaces()) {
                 if (!nif.isUp || nif.isLoopback)
                     continue
                 for (address in nif.inetAddresses) {
-                    if (address is Inet4Address && !address.isLoopbackAddress) {
-                        val text = address.hostAddress
-                        if (!text.isNullOrEmpty())
-                            return text
-                    }
+                    if (address !is Inet4Address || address.isLoopbackAddress)
+                        continue
+                    val text = address.hostAddress ?: continue
+                    if (nif.name == "wlan0" || nif.name.startsWith("wlan"))
+                        return text
+                    if (fallback == null)
+                        fallback = text
                 }
             }
         } catch (t: Throwable) {
             // Fall though to the message below.
         }
-        return "not on Wi-Fi"
+        return fallback ?: "not on Wi-Fi"
     }
 
     private fun dp(v: Int): Int =
